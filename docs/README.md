@@ -1,297 +1,194 @@
 ---
 layout: home
 permalink: index.html
-
-# Please update this with your repository name and project title
-repository-name: e22_3YP_I.V.I.S
-title: Smart Adaptive IoT Medical Air Bed
+repository-name: e22-3YP-WattWise
+title: "Smart Adaptive Energy Optimization & Control System"
 ---
 
-# Smart Adaptive IoT Medical Air Bed with Automated Pressure and Temperature Mapping
+<article class="ww" markdown="0" id="project">
+  <img class="cover" src="data/cover_page.png" width="2172" height="724" alt="WattWise concept illustration of a home with an energy monitoring signal">
+  <header>
+    <p class="label">Team WattWise · Group 04 · Third Year Project (3YP)</p>
+    <h1>{{ page.title | escape }}</h1>
+    <p class="lead">Can a household save energy by switching off a load without interrupting someone who still needs it?</p>
+    <p>We propose a room-level IoT system that combines appliance measurements with occupancy and environmental data. The aim is to detect waste, act within the household owner's rules and measure the net energy saved with minimal disruption.</p>
+    <p><strong>Proposal</strong> · December 2026 – April 2027 · 12 V DC demonstration</p>
+  </header>
 
-### Team I.V.I.S — 3rd-Year Embedded IoT Group Project
-**Department of Computer Engineering, Faculty of Engineering, University of Peradeniya**  
-*September 2026*
+  <nav aria-label="Project sections">
+    <a href="#introduction">Motivation</a>
+    <a href="#solution-architecture">Control loop</a>
+    <a href="#hardware-design">Hardware</a>
+    <a href="#software-design">Software</a>
+    <a href="#design">Design</a>
+    <a href="#detailed-budget">Budget</a>
+    <a href="#implementation-plan">Timeline</a>
+    <a href="#testing">Validation</a>
+    <a href="#conclusion">Future work</a>
+    <a href="#team">Team</a>
+    <a href="#links">Resources</a>
+  </nav>
 
-[![Department](https://img.shields.io/badge/Dept-Computer%20Engineering-blue.svg)](http://www.ce.pdn.ac.lk/)
-[![University](https://img.shields.io/badge/University%20of-Peradeniya-8A2BE2.svg)](https://eng.pdn.ac.lk/)
-[![Batch](https://img.shields.io/badge/Batch-E22-orange.svg)]()
-[![Repository](https://img.shields.io/badge/repo-e22__3YP__I.V.I.S-181717?logo=github&logoColor=white)](https://github.com/cepdnaclk/e22-3YP-I.V.I.S))
+  <section id="introduction">
+    <p class="label">01 / Motivation</p>
+    <h2>When is switching worthwhile?</h2>
+    <p>A fan left running in an empty room may waste energy. But someone sitting still can look absent to a motion sensor, and restarting a device can consume part of the energy saved. Owners need to see why a load was flagged and decide which actions are acceptable.</p>
+    <div class="compare">
+      <div><h3>Monitoring dashboards</h3>Consumption histories help owners find patterns. A reporting-only setup leaves the decision and action to the owner.</div>
+      <div><h3>Timers and smart plugs</h3>Schedules work well for predictable routines. A fixed timer cannot respond to a change in occupancy. Some smart plugs support additional automation.</div>
+      <div><h3>WattWise proposal</h3>Combine live room context and channel readings, check permissions and restart costs, then compare actual energy use and interruptions with a baseline.</div>
+    </div>
+  </section>
 
----
+  <section id="solution-architecture">
+    <p class="label">02 / Integrated system</p>
+    <h2 id="system-workflow">A control loop for each appliance</h2>
+    <p>The Main Controller would coordinate two Smart Nodes, monitoring four channels independently. The current scope covers room-level energy monitoring, intelligent waste detection and controlled adaptive load management.</p>
+    <figure class="loop">
+      <ol>
+        <li><h3>Measure</h3>Read voltage, current, power and energy alongside occupancy, temperature, humidity and light.</li>
+        <li><h3>Decide</h3>Check suspected waste against owner permissions, operating constraints and estimated restart energy.</li>
+        <li><h3>Act</h3>Send a permitted switching command to the Smart Node responsible for that channel.</li>
+        <li><h3>Verify</h3>Measure consumption after switching, log the outcome and evaluate net savings and interruptions.</li>
+      </ol>
+      <figcaption>↶ New measurements feed the next decision</figcaption>
+    </figure>
+  </section>
 
-## Team
+  <section id="hardware-and-software-designs">
+    <p class="label">03 / Hardware architecture</p>
+    <h2 id="hardware-design">One room, two nodes, four channels</h2>
+    <figure class="network">
+      <div class="pair">
+        <div><h3>Room Sensor Unit</h3>PIR motion · mmWave presence<br>DHT22 temperature and humidity · BH1750 ambient light
+          <strong>↓ Room readings over Wi-Fi</strong>
+        </div>
+        <div><h3>Owner’s dashboard</h3>View live readings and action history. Set permissions or override automation.
+          <strong>↕ Settings and status over Wi-Fi</strong>
+        </div>
+      </div>
+      <div class="hub"><h3>Kit 1 · Main Controller · ESP32-S3</h3>Data processing · rule engine · local web server · configuration and logging</div>
+      <strong>↓ Switching commands &nbsp; · &nbsp; Wi-Fi &nbsp; · &nbsp; ↑ Channel measurements</strong>
+      <div class="pair">
+        <div><h3>Kit 2 · Smart Node 01</h3>ESP32-C3 · channels 1 and 2</div>
+        <div><h3>Kit 3 · Smart Node 02</h3>ESP32-C3 · channels 3 and 4</div>
+      </div>
+      <strong>↓ Logic-level MOSFET switching &nbsp; · &nbsp; ↑ INA226 voltage and current</strong>
+      <div class="loads">Demonstration loads · 12 V DC fan and 12 V LED strip</div>
+      <figcaption>Each node has two independent sensing and switching channels with local safety checks. After an action, the node returns fresh load readings to the controller for verification.</figcaption>
+    </figure>
+  </section>
 
-- E/22/330, R. Shathursima, [email](mailto:e22330@eng.pdn.ac.lk)
-- E/22/373, L. Sharmilan, [email](mailto:e22373@eng.pdn.ac.lk)
-- E/22/385, S. Sulaxshan, [email](mailto:e22385@eng.pdn.ac.lk)
-- E/22/193, S. Kishonithan, [email](mailto:e22193@eng.pdn.ac.lk)
+  <section id="software-design">
+    <p class="label">04 / Software architecture</p>
+    <h2>From sensors to the local dashboard</h2>
+    <ol class="flow"><li>Sense</li><li>Analyse</li><li>Decide</li><li>Control</li><li>Verify</li><li>Monitor</li></ol>
+    <dl>
+      <dt>Embedded firmware</dt><dd>C/C++ with ESP-IDF on the ESP32 kits. Sensor interfaces include I²C, UART and GPIO.</dd>
+      <dt>Communication</dt><dd>Smart Nodes and the Room Sensor Unit would send JSON readings over HTTP via Wi-Fi. Nodes receive channel commands from the controller.</dd>
+      <dt>Central processing</dt><dd>The ESP32-S3 rule engine would evaluate context and permissions. Its local web server would serve the dashboard and retain configuration, energy logs and action history locally.</dd>
+      <dt>Browser interface</dt><dd>HTML, CSS, JavaScript and React for the proposed dashboard.</dd>
+    </dl>
+    <h3>What household owners could do</h3>
+    <ul>
+      <li>Monitor live appliance and room energy use alongside occupancy and environmental conditions.</li>
+      <li>Assign appliances to channels, define control permissions and manually override an action.</li>
+      <li>Receive waste notifications, review control history and compare consumption and savings in charts.</li>
+    </ul>
+  </section>
 
----
+  <section id="safety-features--emergency-controls">
+    <p class="label">05 / Design considerations</p>
+    <h2 id="design">Limits on automatic control</h2>
+    <dl>
+      <dt>Electrical safety and compatibility</dt><dd>Limit trials to compatible low-voltage DC loads. Check channel ratings, fuses, supplies and enclosures before testing.</dd>
+      <dt>Accuracy and efficiency</dt><dd>Calibrate each channel against a reference instrument. Measure and minimize the energy used by sensing, processing and communication.</dd>
+      <dt>Adaptive decisions</dt><dd>Use room conditions, device constraints and restart costs to avoid unnecessary switching. Respect owner permissions and manual overrides.</dd>
+      <dt>Communication and failure handling</dt><dd>Test dropped messages and stale data. Withhold automatic action when readings are unreliable and check local safeguards during link loss.</dd>
+      <dt>Cost and scalability</dt><dd>Track the added cost, power demand and communication load of each two-channel node.</dd>
+    </dl>
+  </section>
 
-#### Table of Contents
-1. [Introduction](#introduction)
-2. [Solution Architecture](#solution-architecture)
-3. [Hardware and Software Designs](#hardware-and-software-designs)
-4. [Safety Features & Emergency Controls](#safety-features--emergency-controls)
-5. [Implementation Plan](#implementation-plan)
-6. [Testing](#testing)
-7. [Detailed Budget](#detailed-budget)
-8. [Conclusion](#conclusion)
-9. [Links](#links)
+  <section id="detailed-budget">
+    <p class="label">06 / Components and budget</p>
+    <h2>Initial configuration</h2>
+    <table>
+      <caption>Proposal estimates in LKR for one controller and one two-channel node</caption>
+      <thead><tr><th scope="col">Component</th><th scope="col">Qty</th><th scope="col">Unit</th><th scope="col">Total</th></tr></thead>
+      <tbody>
+        <tr><td>ESP32-S3</td><td>1</td><td>1,800</td><td>1,800</td></tr>
+        <tr><td>0.96″ I²C OLED display</td><td>1</td><td>700</td><td>700</td></tr>
+        <tr><td>5 V USB adapter and cable</td><td>1</td><td>800</td><td>800</td></tr>
+        <tr><td>Buttons, status LEDs and resistors</td><td>Set</td><td>300</td><td>300</td></tr>
+        <tr><td>Hub enclosure and prototyping board</td><td>1</td><td>1,000</td><td>1,000</td></tr>
+        <tr class="subtotal"><th scope="row" colspan="3">Main Controller</th><td>4,600</td></tr>
+        <tr><td>ESP32-C3</td><td>1</td><td>800</td><td>800</td></tr>
+        <tr><td>INA226 DC power sensors</td><td>2</td><td>400</td><td>800</td></tr>
+        <tr><td>Logic-level MOSFET drivers</td><td>2</td><td>600</td><td>1,200</td></tr>
+        <tr><td>LM2596 buck converters</td><td>2</td><td>300</td><td>600</td></tr>
+        <tr><td>Fuses, terminal blocks, enclosure and wiring</td><td>Set</td><td>2,200</td><td>2,200</td></tr>
+        <tr class="subtotal"><th scope="row" colspan="3">One Smart Node</th><td>5,600</td></tr>
+      </tbody>
+      <tfoot><tr><th scope="row" colspan="3">Initial subtotal</th><td>10,200</td></tr></tfoot>
+    </table>
+    <p><strong>Full architecture estimate pending.</strong> At the same unit cost, a second Smart Node adds LKR 5,600, bringing the controller and two nodes to LKR 15,800. The Room Sensor Unit still needs a cost estimate before we can publish a final total.</p>
+  </section>
 
----
+  <section id="implementation-plan">
+    <p class="label">07 / Implementation plan</p>
+    <h2>Proposed timeline</h2>
+    <dl class="timeline">
+      <dt>December 2026</dt><dd>Plan the system and build a proof of concept for one DC channel.</dd>
+      <dt>January 2027</dt><dd>Develop the two-channel Smart Node, power supplies and safe enclosures.</dd>
+      <dt>February 2027</dt><dd>Build the interfaces, communication, logging and control policies. Collect labelled occupancy data.</dd>
+      <dt>March 2027</dt><dd>Calibrate sensors, validate measurements and repeat comparative trials.</dd>
+      <dt>April 2027</dt><dd>Complete packaging, documentation, demonstration and project defence.</dd>
+    </dl>
+  </section>
 
-## Introduction
+  <section id="testing">
+    <p class="label">08 / Testing and validation</p>
+    <h2>How will we measure net savings?</h2>
+    <p>We plan to repeat the same load and occupancy scenarios under baseline operation, fixed timers and adaptive control. Each observation window should include any restart. These experiments are planned, and no savings have been verified.</p>
+    <ul>
+      <li><strong>Measurement accuracy.</strong> Compare voltage, current and accumulated watt-hours against reference readings on each channel.</li>
+      <li><strong>Detection reliability.</strong> Compare occupancy decisions with labelled observations. Count false waste alerts and unnecessary interruptions.</li>
+      <li><strong>Control reliability.</strong> Record missed messages, switching response time and whether measured load changes match commands.</li>
+      <li><strong>Energy balance.</strong> Compare total watt-hours over equal intervals, including monitoring overhead and restart consumption exactly once. Report savings alongside interruption counts.</li>
+    </ul>
+    <h3 id="conclusion">Future work</h3>
+    <p>Later work could combine environmental sensors more closely and explore occupancy estimation with Python and scikit-learn. Further steps include certified 230 V AC and industrial interfaces, scaling to whole buildings with multiple nodes, long-term field trials and return-on-investment evaluation.</p>
+  </section>
 
-### Background & Clinical Challenge
-Pressure ulcers (commonly known as **bedsores** or decubitus ulcers) represent one of the most debilitating and costly complications experienced by elderly, paralyzed, post-operative, and chronically bedridden patients. When a patient remains in a fixed position for extended periods, localized mechanical pressure over bony prominences—such as the sacrum, heels, hips, and shoulder blades—exceeds capillary blood pressure (typically 32 mmHg). This continuous load compresses capillaries, obstructs microvascular blood flow, and causes localized tissue ischemia and cellular necrosis.
+  <section id="team">
+    <p class="label">09 / Group 04</p>
+    <h2>Team WattWise</h2>
+    <p>Department of Computer Engineering, Faculty of Engineering, University of Peradeniya</p>
+    <div class="people">
+      <div>
+        <img src="images/e22330.jpg" loading="lazy" width="305" height="305" alt="Portrait of R. Shathursima">
+        <h3>R. Shathursima</h3>E/22/330<br><a href="mailto:e22330@eng.pdn.ac.lk">e22330@eng.pdn.ac.lk</a>
+      </div>
+      <div>
+        <img src="images/e22385.jpg" loading="lazy" width="305" height="305" alt="Portrait of S. Sulakshan">
+        <h3>S. Sulakshan</h3>E/22/385<br><a href="mailto:e22385@eng.pdn.ac.lk">e22385@eng.pdn.ac.lk</a>
+      </div>
+      <div>
+        <img src="images/e22373.jpg" loading="lazy" width="305" height="305" alt="Portrait of L. Sharmilan">
+        <h3>L. Sharmilan</h3>E/22/373<br><a href="mailto:e22373@eng.pdn.ac.lk">e22373@eng.pdn.ac.lk</a>
+      </div>
+      <div>
+        <img src="images/e22193.jpg" loading="lazy" width="305" height="305" alt="Portrait of S. Kishonithan">
+        <h3>S. Kishonithan</h3>E/22/193<br><a href="mailto:e22193@eng.pdn.ac.lk">e22193@eng.pdn.ac.lk</a>
+      </div>
+    </div>
+    <p><strong>Supervisor</strong> · <a href="mailto:yasodhav@eng.pdn.ac.lk">Ms. Yasodha Vimukthi</a></p>
+  </section>
 
-Furthermore, trapped cutaneous body heat combined with perspiration elevates tissue metabolic demand while softening epidermal layers (maceration), dramatically accelerating the rate of skin breakdown.
-
-```
-+-----------------------------------------------------------------------------------+
-|                            Bedsore Causation Cycle                                |
-|                                                                                   |
-|  [ Prolonged Immobility ]  -->  [ Continuous Local Pressure (> 32 mmHg) ]         |
-|                                                     |                             |
-|                                                     v                             |
-|  [ Trapped Body Heat & Moisture ] --> [ Microvascular Blood Flow Cutoff ]         |
-|                 |                                   |                             |
-|                 v                                   v                             |
-|  [ Accelerated Skin Maceration ]  -->  [ Tissue Ischemia & Ulcer Formation ]      |
-+-----------------------------------------------------------------------------------+
-```
-
-### Limitations of Existing Alternatives
-1. **Standard Alternating Pressure Mattresses:** Available consumer and hospital air mattresses operate purely on dumb, fixed-time duty cycles (e.g., alternating rows every 10–15 minutes). They possess **no sensory awareness** of patient posture, localized pressure hot-spots, or cutaneous heat build-up.
-2. **Commercial Smart Beds:** High-end clinical ICU beds with pressure mapping exist in the global market, but their astronomical cost (ranging from $10,000 to $40,000) places them entirely out of reach for developing healthcare systems, regional hospitals, and home-care settings.
-3. **Manual Caregiver Turning:** Clinical guidelines recommend manually repositioning bedridden patients every two hours. However, severe nursing staff shortages cause missed turns, chronic caregiver fatigue, and inconsistent patient outcomes.
-
-### Our Solution: Team I.V.I.S
-**Team I.V.I.S** is engineering an affordable, intelligent, closed-loop medical air bed overlay that integrates real-time pressure distribution and temperature mapping with dynamic pneumatic chamber regulation. By continuously monitoring patient touchpoints across critical vulnerability zones, our system relieves pressure points autonomously, dissipates heat, and transmits live telemetry to an interactive caregiver dashboard.
-
----
-
-## Solution Architecture
-
-The I.V.I.S system adopts a modular, 3-tier IoT architecture integrating sensory acquisition, intelligent edge actuation, and wireless cloud telemetry.
-
-```
-+-----------------------------------------------------------------------------------+
-| 1. SENSOR MATRIX TIER (Mattress Overlay)                                          |
-|    - High-density Force Sensitive Resistor (FSR) Grid Array                       |
-|    - Zoned Digital Temperature Sensor Network                                     |
-|    - Target Zones: Head, Torso / Scapulae, Sacrum / Pelvis, Lower Limbs / Heels   |
-+------------------------------------------+----------------------------------------+
-                                           | Multi-Channel ADC / Multiplexed Bus
-                                           v
-+-----------------------------------------------------------------------------------+
-| 2. SMART EMBEDDED CONTROL & ACTUATION TIER                                        |
-|    - Central Microcontroller (ESP32 Edge Gateway)                                 |
-|    - Real-Time Calibration & Moving-Average Filtering                             |
-|    - Adaptive Zoned Pressure-Relief Algorithm                                     |
-|    - Pneumatic Driver: 12V DC Compressor Pump + Solenoid Valve Manifold           |
-|    - Safety Locks: Power-Loss Air Retention & Emergency CPR Hardening Mode        |
-+-------------------+---------------------------------------+-----------------------+
-                    |                                       |
-     Pneumatic Air  |                                       | Wi-Fi (MQTT / HTTP)
-     Distribution   v                                       v
-+---------------------------------------+   +---------------------------------------+
-| Multi-Chamber Inflatable Mattress     |   | 3. LIVE MONITORING & TELEMETRY TIER   |
-| - Independent Anatomical Bladders     |   | - Caregiver Web/Mobile Dashboard      |
-| - Rapid Inflate / Deflate Venting     |   | - Real-time Pressure & Heat Heatmaps  |
-| - Automatic Pressure Equalization     |   | - High-Risk Patient Inactivity Alerts |
-+---------------------------------------+   +---------------------------------------+
-```
-
-### System Workflow
-1. **Continuous Sensory Scanning:** The multiplexed sensor matrix scans localized pressure and temperature values across the mattress overlay at predetermined intervals.
-2. **Edge Matrix Processing:** The microcontroller aggregates readings, converts analog resistance variations into pressure equivalents, and compares values against safe clinical thresholds (e.g., sustained pressure > 30 mmHg or temperatures > 36.5 °C).
-3. **Closed-Loop Zoned Redistribution:** When prolonged pressure or heat accumulation is detected in an anatomical zone (such as the sacrum), the control unit activates the corresponding exhaust valve to reduce chamber pressure while gently increasing pressure in adjacent zones to balance patient support.
-4. **Caregiver Telemetry:** Live pressure and temperature matrices are packaged into lightweight JSON payloads and streamed via MQTT to the caregiver dashboard for continuous visualization.
-
----
-
-## Hardware and Software Designs
-
-### Hardware Design
-
-The hardware infrastructure is engineered for medical safety, low acoustic noise, and cost efficiency.
-
-```
-+-----------------------------------------------------------------------------------+
-|                            Hardware Block Diagram                                 |
-|                                                                                   |
-|  [ 12V 5A Medical Power Supply ] ---> [ Buck Converters (5V / 3.3V) ]             |
-|                                           |                                       |
-|  +----------------------------------------+------------------------------------+  |
-|  |                                                                             |  |
-|  v                                                                             v  |
-|  [ ESP32 MCU Node ] <======== [ 16-Ch MUX CD74HC4067 ] <=== [ FSR Matrix Array ]  |
-|         |           <======== [ One-Wire Bus ] <=========== [ DS18B20 Temp Array] |
-|         |                                                                         |
-|         +-------------------+--------------------+                                |
-|         | (GPIO)            | (PWM / GPIO)       | (Interrupt Input)              |
-|         v                   v                    v                                |
-|  [ Relay / MOSFET Driver ]  [ 12V Silent Pump ]  [ Emergency CPR Button ]         |
-|         |                                                                         |
-|         v                                                                         |
-|  [ Solenoid Valve Manifold (Ch 1 - 4) ] ===> [ Multi-Zone Air Bladders ]          |
-+-----------------------------------------------------------------------------------+
-```
-
-#### 1. Sensor Matrix Subsystem
-* **Pressure Sensors:** Matrix of Force Sensitive Resistors (FSRs) integrated onto a flexible backing layer. Resistor values decrease non-linearly with applied mechanical force, mapped through voltage divider circuits and high-speed CD74HC4067 16-channel analog multiplexers.
-* **Temperature Sensors:** Digital DS18B20 probes wired on a 1-Wire communication bus, calibrated to read cutaneous interface temperatures with 0.1 °C resolution.
-* **Zoned Division:** Four dedicated anatomical zones:
-  - **Zone 1:** Head & Cervical Spine
-  - **Zone 2:** Torso & Scapular region
-  - **Zone 3:** Sacrum & Pelvic region *(Highest ulcer prevalence zone)*
-  - **Zone 4:** Calves & Heels *(Critical high-vulnerability zone)*
-
-#### 2. Pneumatic Actuation & Control
-* **Compressor Pump:** Low-vibration, low-noise 12V DC diaphragm air pump equipped with vibration dampers for quiet bedside operation.
-* **Valves & Manifold:** Miniature 2-way and 3-way 12V normally-closed (NC) solenoid valves allowing selective intake, hold, and exhaust functions for each air chamber.
-* **Switching Circuits:** Optoisolated relay arrays and logic-level N-channel MOSFET drivers (IRLZ44N) driven by microcontroller GPIOs with flyback diode protection.
-
----
-
-### Software Design
-
-The software architecture is divided into embedded firmware and the caregiver interface.
-
-```
-+-----------------------------------------------------------------------------------+
-|                            Software Pipeline                                      |
-|                                                                                   |
-|  [ Sensor Acquisition ]  --> [ Matrix Calibration & Moving Average Filtering ]    |
-|                                                     |                             |
-|                                                     v                             |
-|  [ Telemetry Packaging ] <--- [ Closed-Loop Zoning & Redistribution Algorithm ]   |
-|         |                                           |                             |
-|         v                                           v                             |
-|  [ MQTT over Wi-Fi ]                 [ Valve Actuation & Pump Scheduling ]        |
-|         |                                                                         |
-|         v                                                                         |
-|  [ Caregiver Dashboard: Heatmaps, Graphs, Alarms, Emergency Override Controls ]   |
-+-----------------------------------------------------------------------------------+
-```
-
-#### 1. Embedded Firmware (ESP32)
-* **Real-Time Task Scheduling:** Implemented in C/C++ on FreeRTOS with separated threads for sensor polling, pneumatic state-machine control, safety monitoring, and network telemetry.
-* **Calibration & Filtering:** Moving average filter and moving median filter to eliminate patient movement artifacts and electrical noise.
-* **Adaptive Relieving State Machine:** Detects sustained high-pressure thresholds (> 45 minutes continuous focal loading) and activates zoned alternate-relief duty cycles.
-
-#### 2. Caregiver Live Dashboard
-* **Dynamic Heatmap Visualization:** 2D interactive canvas rendering real-time heatmaps for both pressure load and temperature distribution.
-* **Threshold Alerts & Notifications:** Audio-visual alarms triggered when patient pressure spots remain unrelieved beyond safe thresholds.
-* **Audit Logging:** Historical event log documenting patient turns, pressure cycles, and system events for clinical record keeping.
-
----
-
-## Safety Features & Emergency Controls
-
-Patient safety is the fundamental design criteria of the I.V.I.S bed:
-
-| Safety Feature | Mechanism & Implementation | Clinical Purpose |
-| :--- | :--- | :--- |
-| **Power-Loss Air Retention Lock** | Normally Closed (NC) solenoid valves automatically lock in place if primary power or DC adapter fails. | Prevents sudden deflation of the mattress, ensuring the patient remains safely suspended on trapped air until power is restored. |
-| **Emergency CPR Fast-Firm Mode** | Dedicated prominent physical latching emergency button and remote dashboard trigger. | Instantly energizes the air pump to 100% duty cycle and opens all inlet valves to make the bed completely rigid within seconds, allowing medical staff to administer CPR chest compressions. |
-| **Mechanical Overpressure Relief** | Calibrated pop-off spring relief valve on the main air rail. | Ensures pneumatic lines cannot exceed safe working pressure (120 mmHg) even in the event of firmware faults. |
-| **Acoustic Low-Noise Operation** | Rubber dampening mounts and acoustic enclosure for the pump unit. | Preserves patient sleep quality and prevents agitation in clinical wards. |
-
----
-
-## Implementation Plan
-
-A comprehensive 5-month milestone roadmap structured to deliver a fully functional, clinically validated prototype:
-
-```
-Month 1: [ System Architecture & Hardware Sourcing ]
-Month 2: [ Sensor Array Assembly & Calibration ]
-Month 3: [ Pneumatics & Actuation Assembly ]
-Month 4: [ Firmware & Closed-Loop Control ]
-Month 5: [ Dashboard Integration & Clinical Testing ]
-```
-
-* **Month 1: System Design, Circuit Planning & Component Gathering**
-  - Finalize pneumatic piping diagrams, voltage divider multiplexer schematics, and PCB layouts.
-  - Procure microcontrollers, FSR arrays, digital temperature sensors, air pump, and solenoid valves.
-* **Month 2: Sensor Array Fabrication & Calibration**
-  - Assemble flexible sensor matrix across anatomical zones (Head, Torso, Sacrum, Heels).
-  - Calibrate FSR resistance-to-weight curves using standard calibration weights; integrate multi-channel ADC.
-* **Month 3: Pneumatic Actuation & Valve Circuit Assembly**
-  - Fabricate air manifold, connect solenoid valves, and wire MOSFET/relay driver stages.
-  - Test airtightness, inflation/deflation timings, and power-loss fail-safe valve retention.
-* **Month 4: Firmware Programming & Closed-Loop Control Logic**
-  - Develop FreeRTOS firmware routines on ESP32 for continuous sensory processing.
-  - Implement adaptive pressure redistribution algorithms, threshold checks, and CPR override switch logic.
-* **Month 5: Live Dashboard Telemetry, Final Integration & Testing**
-  - Connect MQTT broker to caregiver web dashboard and implement live visual heatmaps.
-  - Conduct full-system endurance testing, simulate patient postures, and finalize project presentation.
-
----
-
-## Testing
-
-A systematic test suite will validate performance across mechanical, electrical, firmware, and telemetry tiers:
-
-```
-+-----------------------------------------------------------------------------------+
-|                                 Testing Matrix                                    |
-+----------------------+---------------------------------+--------------------------+
-| Subsystem            | Test Objective                  | Acceptance Criteria      |
-+----------------------+---------------------------------+--------------------------+
-| Sensor Matrix        | Weight sensitivity & linearity  | Linear response 0–100 kg |
-| Temperature Array    | Accuracy against medical probe  | Error within +/- 0.2 °C  |
-| Pneumatics & Valves  | Inflation / Deflation response  | Chamber cycle < 30 s     |
-| Fail-Safe Cutout     | Abrupt AC power disconnection   | > 4 hrs air retention    |
-| Emergency CPR Mode   | Time to achieve rigid surface   | Rigid bed in < 15 s      |
-| IoT Dashboard        | Telemetry latency over Wi-Fi    | Latency < 1.0 second     |
-+----------------------+---------------------------------+--------------------------+
-```
-
-1. **Sensor Calibration Testing:** Standard known test loads applied across individual FSR cells to calibrate the ADC lookup table and eliminate sensor hysteresis.
-2. **Pneumatic Leak & Retention Test:** Chambers inflated to maximum operating pressure and monitored over 12 hours to verify zero audible or measurable pressure decay.
-3. **Emergency CPR Response Test:** Time elapsed from CPR button press to full chamber firmness measured to verify compliance with resuscitation guidelines.
-4. **Endurance & Heat Dissipation Testing:** Running pump and valve switching continuously over 48 hours to evaluate thermal safety and component reliability.
-
----
-
-## Detailed Budget
-
-The preliminary estimated bill of materials (BOM) for prototyping the I.V.I.S medical air bed:
-
-| Item | Component Description | Quantity | Unit Cost (LKR) | Total Cost (LKR) |
-| :--- | :--- | :---: | :---: | :---: |
-| 1 | ESP32-WROOM-32 Development Board | 1 |to be updated | to be updated |
-| 2 | Force Sensitive Resistors (FSR Matrix Cells) | 16 |to be updated | to be updated |
-| 3 | DS18B20 Waterproof Digital Temperature Sensors | 4 | to be updated | to be updated |
-| 4 | CD74HC4067 16-Channel Analog Multiplexer Modules | 2 | to be updated | to be updated |
-| 5 | 12V DC Ultra-Quiet Medical Micro Air Pump | 1 | to be updated | to be updated |
-| 6 | 12V Normally Closed (NC) Miniature Solenoid Valves | 6 | to be updated| to be updated |
-| 7 | 8-Channel Relay Module with Optocoupler Isolation | 1 | to be updated | to be updated |
-| 8 | Multi-Chamber Medical Air Bed Bladder Overlay | 1 | to be updated | to be updated |
-| 9 | 12V 5A Medical Grade Power Adapter & Regulators | 1 | to be updated | to be updated |
-| 10 | Emergency CPR Latching Switch & Enclosure Hardware | 1 | to be updated | to be updated|
-| 11 | Silicone Pneumatic Tubing, T-Connectors & Manifold | 1 |  to be updated    |to be updated|
-| 12 | Custom PCB Fabrication, Terminal Blocks & Wire Harness | 1 | to be updated | to be updated|
- 
-
----
-
-## Conclusion
-
-Pressure ulcers represent a widespread, painful, and costly healthcare challenge that is entirely preventable with timely pressure relief and microclimate management. While existing solutions are either unaffordable high-end clinical equipment or ineffective timer-based mattresses, **Team I.V.I.S** bridges this gap by introducing an accessible, IoT-connected smart medical air bed.
-
-By synthesizing real-time pressure mapping, cutaneous thermal tracking, adaptive pneumatic redistribution, and critical emergency safeguards (Power Loss Lock and CPR Fast-Firm Mode), the I.V.I.S bed delivers proactive clinical-grade patient protection at an affordable fabrication cost.
-
----
-
-## Links
-
-- [Project Repository](https://github.com/cepdnaclk/e22-3YP-I.V.I.S)
-- [Project Documentation Site](https://cepdnaclk.github.io/e22-3YP-I.V.I.S) 
-- [Department of Computer Engineering](http://www.ce.pdn.ac.lk/) 
-- [Faculty of Engineering, University of Peradeniya](https://eng.pdn.ac.lk/) 
+  <section id="links">
+    <h2>Documentation and references</h2>
+    <p><a href="data/wattwise-proposal.pdf" download>Download the project proposal (PDF, 26 MB)</a> · <a href="https://github.com/cepdnaclk/e22-3YP-WattWise">Project repository</a></p>
+    <p>Technical references include the <a href="https://www.ti.com/product/INA226">Texas Instruments INA226 specifications</a> and the <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/index.html">Espressif ESP-IDF guide for ESP32-S3</a>.</p>
+    <footer>WattWise · <a href="https://www.ce.pdn.ac.lk/">Department of Computer Engineering</a> · <a href="https://eng.pdn.ac.lk/">Faculty of Engineering</a></footer>
+  </section>
+</article>

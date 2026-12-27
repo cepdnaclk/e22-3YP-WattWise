@@ -1,0 +1,26 @@
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ site.title | escape }}</title>
+  <meta name="description" content="{{ site.description | escape }}">
+  <meta name="author" content="Team WattWise, Department of Computer Engineering, University of Peradeniya">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ site.title | escape }}">
+  <meta property="og:description" content="{{ site.description | escape }}">
+  <meta property="og:url" content="{{ '/' | absolute_url }}">
+  <meta property="og:image" content="{{ '/data/thumbnail.png' | absolute_url }}">
+  <meta property="og:image:alt" content="WattWise illustration of a connected home">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{{ '/assets/images/favicon.ico' | relative_url }}">
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="{{ '/assets/css/index.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/wattwise.css' | relative_url }}">
+  <!-- Retain the department theme's analytics. -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-10YPVZG432"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-10YPVZG432');
+  </script>
+</head>

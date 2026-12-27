@@ -1,9 +1,8 @@
-# This theme is based on https://github.com/jekyll/minima
-# Please refer above link to know the available configurations
-
-title: "Smart Adaptive IoT Medical Air Bed"
+title: "WattWise | Smart Adaptive Energy Optimization & Control System"
 remote_theme: cepdnaclk/eYY-project-theme
-description: "Team I.V.I.S — Smart Adaptive IoT Medical Air Bed with Automated Pressure and Temperature Mapping"
+description: "Group 04 at the University of Peradeniya proposes room-level appliance monitoring, permission-based adaptive control and verification of net energy savings."
+plugins:
+  - jekyll-remote-theme
 markdown: kramdown
 
 kramdown:

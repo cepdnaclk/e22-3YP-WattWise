@@ -1,22 +1,22 @@
 {
     "team": [
         {
-            "name": "R.Shathursima",
+            "name": "R. Shathursima",
             "email": "e22330@eng.pdn.ac.lk",
             "eNumber": "E/22/330"
         },
         {
-            "name": "L.Sharmilan",
-            "email": "e22373@eng.pdn.ac.lk",
-            "eNumber": "E/22/373"
-        },
-        {
-            "name": "S.Sulaxshan",
+            "name": "S. Sulakshan",
             "email": "e22385@eng.pdn.ac.lk",
             "eNumber": "E/22/385"
         },
         {
-            "name": "S.Kishonithan",
+            "name": "L. Sharmilan",
+            "email": "e22373@eng.pdn.ac.lk",
+            "eNumber": "E/22/373"
+        },
+        {
+            "name": "S. Kishonithan",
             "email": "e22193@eng.pdn.ac.lk",
             "eNumber": "E/22/193"
         }
@@ -30,9 +30,10 @@
     "tags": [
         "Embedded Systems",
         "IoT",
-        "Healthcare",
+        "Intelligent Energy Management",
+        "Adaptive Control",
         "Web"
     ],
-    "image": "cover_page.jpg",
-    "thumbnail": "thumbnail.jpg"
+    "image": "cover_page.png",
+    "thumbnail": "thumbnail.png"
 }
